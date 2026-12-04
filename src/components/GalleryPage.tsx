@@ -4,12 +4,65 @@ import { Footer } from './Footer';
 import { useLanguage } from '../context/LanguageContext';
 import { X, ChevronLeft, ChevronRight, ExternalLink } from 'lucide-react';
 import { Reveal } from './Reveal';
+import ndInternationalPreview from '../assets/nd-international-preview.png';
+import karyuPreview from '../assets/karyu-preview.jpg';
 
 // Eagerly import all gallery images sorted numerically from 01 to 35
 const imageModules = import.meta.glob<{ default: string }>('../gallery/*.avif', { eager: true });
 const galleryImages: string[] = Object.entries(imageModules)
   .sort(([pathA], [pathB]) => pathA.localeCompare(pathB, undefined, { numeric: true }))
   .map(([, mod]) => mod.default);
+
+interface InteractivePrototype {
+  id: string;
+  title: string;
+  badgeEn: string;
+  badgeJa: string;
+  url: string;
+  iframeTitle: string;
+  bgColor: string;
+  pingColor: string;
+  dotColor: string;
+  previewImage?: string;
+}
+
+const interactivePrototypes: InteractivePrototype[] = [
+  {
+    id: 'nd-international',
+    title: 'ND International',
+    badgeEn: 'Interactive Web',
+    badgeJa: 'インタラクティブ Web',
+    url: 'https://ndinternational-five.vercel.app/',
+    iframeTitle: 'ND International Interactive Website',
+    bgColor: '#f6f5f1',
+    pingColor: '#ff7a66',
+    dotColor: '#e6482e',
+    previewImage: ndInternationalPreview,
+  },
+  {
+    id: 'karyu',
+    title: 'Karyu — Sakura Water',
+    badgeEn: 'Interactive 3D',
+    badgeJa: 'インタラクティブ 3D',
+    url: 'https://tzee-pixel.github.io/Karyu/',
+    iframeTitle: 'Karyu Sakura Water Interactive Prototype',
+    bgColor: '#a7d8d0',
+    pingColor: '#7fd3c7',
+    dotColor: '#3fa396',
+    previewImage: karyuPreview,
+  },
+  {
+    id: 'digital-waterfall',
+    title: 'Digital Waterfall',
+    badgeEn: 'Interactive 3D',
+    badgeJa: 'インタラクティブ 3D',
+    url: 'https://tzee-pixel.github.io/digital-waterfall/',
+    iframeTitle: 'Digital Waterfall Interactive Prototype',
+    bgColor: '#030407',
+    pingColor: '#7fb2ff',
+    dotColor: '#4f86ff',
+  },
+];
 
 export const GalleryPage: React.FC = () => {
   const { language } = useLanguage();
@@ -106,48 +159,79 @@ export const GalleryPage: React.FC = () => {
               </p>
             </Reveal>
 
-            {/* Top Featured Interactive Prototype: Digital Waterfall */}
-            <Reveal delayMs={100} distancePx={24} className="mb-6 sm:mb-8 max-w-[1150px]">
-              <div className="group relative rounded-[20px] lg:rounded-[24px] overflow-hidden bg-[#FAF8EC] border-2 border-dashed border-[#E3DAAE] shadow-[0_2px_14px_rgba(54,60,48,0.04)] transition-all duration-300 hover:shadow-[0_10px_28px_rgba(54,60,48,0.12)]">
-                {/* Header Bar */}
-                <div className="flex items-center justify-between px-4 sm:px-6 py-3 border-b border-[#E3DAAE]/60 bg-[#FAF8EC]">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="relative flex h-2.5 w-2.5 shrink-0">
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#7fb2ff] opacity-75"></span>
-                      <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#4f86ff]"></span>
-                    </span>
-                    <span className="font-['Inter'] font-semibold text-[13px] sm:text-[14px] text-[#363C30] truncate">
-                      Digital Waterfall
-                    </span>
-                    <span className="hidden sm:inline-block px-2 py-0.5 rounded-[4px] bg-[#E3DAAE] text-[#363C30] text-[11px] font-medium uppercase tracking-wider">
-                      {language === 'ja' ? 'インタラクティブ 3D' : 'Interactive 3D'}
-                    </span>
+            {/* Featured Interactive Prototypes */}
+            <div className="flex flex-col gap-6 sm:gap-8 mb-6 sm:mb-8 max-w-[1150px]">
+              {interactivePrototypes.map((proto, idx) => (
+                <Reveal key={proto.id} delayMs={100 + idx * 60} distancePx={24}>
+                  <div className="group relative rounded-[20px] lg:rounded-[24px] overflow-hidden bg-[#FAF8EC] border-2 border-dashed border-[#E3DAAE] shadow-[0_2px_14px_rgba(54,60,48,0.04)] transition-all duration-300 hover:shadow-[0_10px_28px_rgba(54,60,48,0.12)]">
+                    {/* Header Bar */}
+                    <div className="flex items-center justify-between px-4 sm:px-6 py-3 border-b border-[#E3DAAE]/60 bg-[#FAF8EC]">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span className="relative flex h-2.5 w-2.5 shrink-0">
+                          <span
+                            className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75"
+                            style={{ backgroundColor: proto.pingColor }}
+                          ></span>
+                          <span
+                            className="relative inline-flex rounded-full h-2.5 w-2.5"
+                            style={{ backgroundColor: proto.dotColor }}
+                          ></span>
+                        </span>
+                        <span className="font-['Inter'] font-semibold text-[13px] sm:text-[14px] text-[#363C30] truncate">
+                          {proto.title}
+                        </span>
+                        <span className="hidden sm:inline-block px-2 py-0.5 rounded-[4px] bg-[#E3DAAE] text-[#363C30] text-[11px] font-medium uppercase tracking-wider">
+                          {language === 'ja' ? proto.badgeJa : proto.badgeEn}
+                        </span>
+                      </div>
+
+                      <a
+                        href={proto.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white hover:bg-[#363C30] text-[#363C30] hover:text-[#FAF8EC] border border-[#E3DAAE] text-[12px] sm:text-[13px] font-['Inter'] font-medium transition-all duration-200 shrink-0 shadow-xs group/btn cursor-pointer"
+                        title={language === 'ja' ? '別タブでプロトタイプを開く' : 'Open prototype in new tab'}
+                      >
+                        <span>{language === 'ja' ? '別タブで開く' : 'Open in new tab'}</span>
+                        <ExternalLink className="w-3.5 h-3.5 stroke-[2.2] transition-transform group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" />
+                      </a>
+                    </div>
+
+                    {/* Interactive Preview Stage */}
+                    <div
+                      className={`overflow-hidden rounded-b-[18px] lg:rounded-b-[22px] m-1.5 lg:m-2 mt-1.5 relative ${
+                        proto.previewImage ? '' : 'h-[420px] sm:h-[480px] md:h-[540px] lg:h-[600px]'
+                      }`}
+                      style={{ backgroundColor: proto.bgColor }}
+                    >
+                      {proto.previewImage ? (
+                        <a
+                          href={proto.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="block w-full"
+                          title={language === 'ja' ? '別タブでウェブサイトを開く' : 'Open website in new tab'}
+                        >
+                          <img
+                            src={proto.previewImage}
+                            alt={proto.iframeTitle}
+                            className="w-full h-auto block select-none transition-transform duration-500 ease-out group-hover:scale-[1.01]"
+                          />
+                        </a>
+                      ) : (
+                        <iframe
+                          src={proto.url}
+                          title={proto.iframeTitle}
+                          className="w-full h-full border-0 select-none"
+                          loading={idx <= 1 ? 'eager' : 'lazy'}
+                          allow="accelerometer; autoplay; encrypted-media; gyroscope"
+                        />
+                      )}
+                    </div>
                   </div>
-
-                  <a
-                    href="https://tzee-pixel.github.io/digital-waterfall/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white hover:bg-[#363C30] text-[#363C30] hover:text-[#FAF8EC] border border-[#E3DAAE] text-[12px] sm:text-[13px] font-['Inter'] font-medium transition-all duration-200 shrink-0 shadow-xs group/btn cursor-pointer"
-                    title={language === 'ja' ? '別タブでプロトタイプを開く' : 'Open prototype in new tab'}
-                  >
-                    <span>{language === 'ja' ? '別タブで開く' : 'Open in new tab'}</span>
-                    <ExternalLink className="w-3.5 h-3.5 stroke-[2.2] transition-transform group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" />
-                  </a>
-                </div>
-
-                {/* Interactive Iframe Stage */}
-                <div className="overflow-hidden rounded-b-[18px] lg:rounded-b-[22px] m-1.5 lg:m-2 mt-1.5 bg-[#030407] relative h-[420px] sm:h-[480px] md:h-[540px] lg:h-[600px]">
-                  <iframe
-                    src="https://tzee-pixel.github.io/digital-waterfall/"
-                    title="Digital Waterfall Interactive Prototype"
-                    className="w-full h-full border-0 select-none"
-                    loading="lazy"
-                    allow="accelerometer; autoplay; encrypted-media; gyroscope"
-                  />
-                </div>
-              </div>
-            </Reveal>
+                </Reveal>
+              ))}
+            </div>
 
             {/* Responsive Gallery: 1 column on mobile (< sm), 2 columns on sm+ */}
             
